@@ -383,7 +383,7 @@
                 </div>
             </section>
 
-            <!-- 3. SECCIÓN AGENDA Y CITAS (CALENDARIO MENSUAL + LISTADO CRONOLÓGICO INTACTO) -->
+            <!-- 3. SECCIÓN AGENDA Y CITAS (CALENDARIO MENSUAL CON HORARIOS + LISTADO CRONOLÓGICO INTACTO) -->
             <section id="seccion-agenda" class="space-y-6 hidden">
                 <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-rose-100 space-y-5">
                     <div class="flex justify-between items-center pb-2 border-b border-rose-100">
@@ -391,12 +391,12 @@
                         <span id="contadorCitas" class="text-xs bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full font-bold">0 citas</span>
                     </div>
 
-                    <!-- CALENDARIO MENSUAL TIPO CUADRÍCULA -->
+                    <!-- CALENDARIO MENSUAL TIPO CUADRÍCULA CON HORARIOS -->
                     <div class="p-4 bg-rose-50/50 rounded-2xl border border-rose-200 space-y-4">
                         <div class="flex flex-wrap justify-between items-center gap-2">
                             <div>
-                                <h3 class="font-bold text-rose-800 text-xs uppercase">📅 Calendario Mensual de Citas y Disponibilidad</h3>
-                                <p class="text-[11px] text-slate-500">Toca un día para consultar sus horarios o bloquear/liberar turnos.</p>
+                                <h3 class="font-bold text-rose-800 text-xs uppercase">📅 Calendario Mensual de Horarios y Citas</h3>
+                                <p class="text-[11px] text-slate-500">Cada recuadro muestra los horarios del día; los ocupados o bloqueados salen tachados y los libres se pueden tocar.</p>
                             </div>
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="cambiarMesCalendario(-1)" class="bg-white border border-rose-200 text-rose-700 px-3 py-1 rounded-lg text-xs font-bold hover:bg-rose-100">◀ Mes</button>
@@ -406,9 +406,9 @@
                         </div>
 
                         <div class="flex flex-wrap gap-3 text-[11px] text-slate-600">
-                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Día con cita(s)</span>
-                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Día disponible</span>
-                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span> Bloqueado / excepción</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Hora libre (toca para agendar)</span>
+                            <span class="inline-flex items-center gap-1"><span class="line-through text-slate-400 font-semibold">08:00</span> Hora ocupada / bloqueada</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Día sin citas</span>
                         </div>
 
                         <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-rose-700 uppercase">
@@ -425,7 +425,7 @@
 
                         <div class="pt-3 border-t border-rose-200/80 space-y-2">
                             <div class="flex flex-wrap justify-between items-center gap-2">
-                                <span class="text-xs font-bold text-rose-800">Horarios del día: <span id="fechaSeleccionadaLabel" class="underline"></span></span>
+                                <span class="text-xs font-bold text-rose-800">Control rápido del día: <span id="fechaSeleccionadaLabel" class="underline"></span></span>
                                 <input type="date" id="filtroFechaAgenda" onchange="sincronizarFechaDesdeInput()" class="p-1.5 border border-rose-200 rounded-xl text-xs bg-white">
                             </div>
                             <div id="gridDisponibilidadDia" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs">
@@ -1493,6 +1493,87 @@
             });
         }
 
+        function obtenerHorasDiaCalendario(fechaISO) {
+            const diaSemanaSel = new Date(`${fechaISO}T00:00:00`).getDay();
+            const esExcepcionLibre = excepciones.some(ex => ex.fecha === fechaISO);
+
+            let tieneBloqueoEscolarActivo = false;
+            if (!esExcepcionLibre && !modoDiciembre) {
+                tieneBloqueoEscolarActivo = bloqueos.some(b => {
+                    const dentroDeRango = (!b.fechaInicio || fechaISO >= b.fechaInicio) && (!b.fechaFin || fechaISO <= b.fechaFin);
+                    if (dentroDeRango && b.diasRecurrentes && b.diasRecurrentes.includes(diaSemanaSel.toString())) {
+                        return true;
+                    }
+                    return false;
+                });
+            }
+
+            let horasBase = [];
+            if (modoDiciembre) {
+                horasBase = ["08:00", "11:00", "14:00", "17:00", "20:00", "22:30"];
+            } else if (tieneBloqueoEscolarActivo) {
+                horasBase = ["08:00", "13:00", "18:00"];
+            } else {
+                horasBase = ["08:00", "11:00", "14:00", "17:00", "19:30"];
+            }
+
+            const citasDelDia = citas.filter(c => c.estado !== 'Cancelada' && c.fechaHora && c.fechaHora.startsWith(fechaISO));
+            citasDelDia.forEach(c => {
+                const duracionCitaMs = (c.duracionMin || 180) * 60 * 1000;
+                const horaFinCita = new Date(new Date(c.fechaHora).getTime() + duracionCitaMs);
+                const horasFin = String(horaFinCita.getHours()).padStart(2, '0');
+                const minsFin = String(horaFinCita.getMinutes()).padStart(2, '0');
+                const horaLibreCalculada = `${horasFin}:${minsFin}`;
+                if (horasFin < 21 && !horasBase.includes(horaLibreCalculada)) {
+                    horasBase.push(horaLibreCalculada);
+                }
+            });
+
+            horasBase.sort();
+
+            const ahoraMs = new Date().getTime();
+            const margen4HorasMs = 4 * 60 * 60 * 1000;
+            const margenDefaultMs = 180 * 60 * 1000;
+
+            return horasBase.map(hora => {
+                const timestampDeseado = new Date(`${fechaISO}T${hora}:00`).getTime();
+                const esMenorA4Horas = timestampDeseado < (ahoraMs + margen4HorasMs);
+
+                const ocupadoCita = citas.some(c => {
+                    if (c.estado === 'Cancelada') return false;
+                    const timeCita = new Date(c.fechaHora).getTime();
+                    const duracionCitaMs = (c.duracionMin || 180) * 60 * 1000;
+                    return (timestampDeseado < timeCita + duracionCitaMs) && (timestampDeseado + margenDefaultMs > timeCita);
+                });
+
+                let ocupadoBloqueo = false;
+                if (!esExcepcionLibre) {
+                    ocupadoBloqueo = bloqueos.some(b => {
+                        const inicioB = new Date(`${fechaISO}T${b.horaInicio}:00`).getTime();
+                        const finB = new Date(`${fechaISO}T${b.horaFin}:00`).getTime();
+                        const dentroDeRango = (!b.fechaInicio || fechaISO >= b.fechaInicio) && (!b.fechaFin || fechaISO <= b.fechaFin);
+                        if (dentroDeRango && b.diasRecurrentes && b.diasRecurrentes.includes(diaSemanaSel.toString())) {
+                            return (timestampDeseado < finB) && (timestampDeseado + margenDefaultMs > inicioB);
+                        }
+                        return false;
+                    });
+                }
+
+                const manualBloqueado = bloqueosManualesDia[fechaISO]?.[hora] === true;
+                const bloqueado = esMenorA4Horas || ocupadoCita || ocupadoBloqueo || manualBloqueado;
+
+                return { hora, bloqueado };
+            });
+        }
+
+        function seleccionarHorarioDesdeCalendario(fechaISO, hora) {
+            seleccionarDiaCalendario(fechaISO);
+            const inputCita = document.getElementById('citaFechaHora');
+            if (inputCita) {
+                inputCita.value = `${fechaISO}T${hora}`;
+            }
+        }
+
         function cambiarMesCalendario(deltaMes) {
             fechaCalendarioBase = new Date(
                 fechaCalendarioBase.getFullYear(),
@@ -1545,55 +1626,44 @@
             let celdasHtml = '';
 
             for (let i = 0; i < inicioSemanaOffset; i++) {
-                celdasHtml += `<div class="p-2 rounded-xl bg-transparent"></div>`;
+                celdasHtml += `<div class="min-h-[105px] rounded-xl bg-rose-50/20 border border-dashed border-rose-100"></div>`;
             }
 
             for (let dia = 1; dia <= totalDiasMes; dia++) {
                 const mesStr = String(mes + 1).padStart(2, '0');
                 const diaStr = String(dia).padStart(2, '0');
                 const fechaISO = `${anio}-${mesStr}-${diaStr}`;
-                const diaSemana = new Date(`${fechaISO}T00:00:00`).getDay();
-                const esExcepcionLibre = excepciones.some(ex => ex.fecha === fechaISO);
 
                 const citasDia = citas.filter(c => c.estado !== 'Cancelada' && c.fechaHora && c.fechaHora.startsWith(fechaISO));
                 const tieneCita = citasDia.length > 0;
-                const tieneBloqueo = !esExcepcionLibre && bloqueos.some(b => {
-                    const dentroDeRango = (!b.fechaInicio || fechaISO >= b.fechaInicio) && (!b.fechaFin || fechaISO <= b.fechaFin);
-                    return dentroDeRango && b.diasRecurrentes && b.diasRecurrentes.includes(diaSemana.toString());
-                });
                 const esSeleccionado = fechaISO === fechaSeleccionadaCalendario;
+                const horasInfo = obtenerHorasDiaCalendario(fechaISO);
 
-                let estiloCelda = 'bg-white border-rose-100 text-slate-700 hover:bg-rose-50';
-                if (tieneCita) {
-                    estiloCelda = 'bg-rose-100/90 border-rose-300 text-rose-900 hover:bg-rose-200/80';
-                } else if (tieneBloqueo) {
-                    estiloCelda = 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200/70';
-                }
+                let estiloCelda = tieneCita
+                    ? 'bg-rose-50/90 border-rose-300 text-rose-900'
+                    : 'bg-white border-rose-100 text-slate-700';
 
                 if (esSeleccionado) {
                     estiloCelda += ' ring-2 ring-rose-600 border-rose-600';
                 }
 
-                const indicador = tieneCita
-                    ? `<span class="bg-rose-600 text-white text-[10px] font-bold px-1.5 rounded-full">${citasDia.length}</span>`
-                    : (tieneBloqueo
-                        ? `<span class="w-2 h-2 rounded-full bg-slate-400"></span>`
-                        : `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>`);
-
-                const textoResumen = tieneCita
-                    ? citasDia.map(c => c.nombre.split('(')[0].trim()).join(', ')
-                    : (tieneBloqueo ? 'Bloqueo' : 'Disponible');
+                const listaHorasHtml = horasInfo.map(hObj => {
+                    if (hObj.bloqueado) {
+                        return `<span class="block text-[10px] leading-tight text-slate-400 line-through">${hObj.hora}</span>`;
+                    }
+                    return `<button type="button" onclick="event.stopPropagation(); seleccionarHorarioDesdeCalendario('${fechaISO}', '${hObj.hora}')" class="block w-full text-left text-[10px] leading-tight font-semibold text-rose-700 hover:bg-rose-100 rounded px-0.5">${hObj.hora}</button>`;
+                }).join('');
 
                 celdasHtml += `
-                    <button type="button" onclick="seleccionarDiaCalendario('${fechaISO}')" class="min-h-[58px] p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${estiloCelda}">
-                        <div class="flex justify-between items-center w-full">
+                    <div onclick="seleccionarDiaCalendario('${fechaISO}')" class="min-h-[105px] p-1.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${estiloCelda}">
+                        <div class="flex justify-between items-center w-full border-b border-rose-100 pb-0.5 mb-1">
                             <span class="font-bold text-xs">${dia}</span>
-                            ${indicador}
+                            ${tieneCita ? `<span class="bg-rose-600 text-white text-[9px] font-bold px-1.5 rounded-full">${citasDia.length}</span>` : `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>`}
                         </div>
-                        <span class="text-[10px] leading-tight truncate w-full font-medium ${tieneCita ? 'text-rose-700' : 'text-slate-400'}">
-                            ${textoResumen}
-                        </span>
-                    </button>
+                        <div class="space-y-0.5 overflow-y-auto max-h-[82px]">
+                            ${listaHorasHtml}
+                        </div>
+                    </div>
                 `;
             }
 
