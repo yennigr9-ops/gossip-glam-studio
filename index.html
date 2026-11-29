@@ -106,8 +106,8 @@
                 <button type="submit" class="w-full btn-glam text-white font-bold py-3 rounded-xl shadow-md text-sm mt-2">💖 Solicitar Cita</button>
             </form>
             <div id="pubMensajeExito" class="hidden p-4 bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold text-center">
-    <p>¡Solicitud enviada con éxito! Tu cita ha quedado registrada en el sistema.</p>
-</div>
+                <p>¡Solicitud enviada con éxito! Tu cita ha quedado registrada en el sistema.</p>
+            </div>
         </div>
     </div>
 
@@ -383,26 +383,54 @@
                 </div>
             </section>
 
-            <!-- 3. SECCIÓN AGENDA Y CITAS -->
+            <!-- 3. SECCIÓN AGENDA Y CITAS (CALENDARIO MENSUAL + LISTADO CRONOLÓGICO INTACTO) -->
             <section id="seccion-agenda" class="space-y-6 hidden">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-rose-100 space-y-4">
-                    <div class="flex justify-between items-center mb-2 pb-2 border-b border-rose-100">
+                <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-rose-100 space-y-5">
+                    <div class="flex justify-between items-center pb-2 border-b border-rose-100">
                         <h2 class="text-lg font-bold text-rose-700">📖 Agenda, Calendario y Citas Programadas</h2>
                         <span id="contadorCitas" class="text-xs bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full font-bold">0 citas</span>
                     </div>
 
-                    <!-- VISTA CALENDARIO Y DISPONIBILIDAD DIARIA -->
-                    <div class="p-4 bg-rose-50/60 rounded-xl border border-rose-200 space-y-3">
-                        <h3 class="font-bold text-rose-800 text-xs uppercase">📅 Consultor de Disponibilidad por Día (Horarios: 8am - 1:20pm / 2pm - 6pm)</h3>
-                        <p class="text-[11px] text-slate-500">Haz clic en cualquier hora "Libre" para marcarla (bloquearla con rojo suave si no puedes atender) y vuelve a hacer clic para liberarla.</p>
-                        <div class="flex flex-wrap gap-3 items-center">
+                    <!-- CALENDARIO MENSUAL TIPO CUADRÍCULA -->
+                    <div class="p-4 bg-rose-50/50 rounded-2xl border border-rose-200 space-y-4">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
                             <div>
-                                <label class="block text-[11px] font-semibold text-rose-700 mb-1">Seleccionar Fecha a Consultar:</label>
-                                <input type="date" id="filtroFechaAgenda" onchange="renderVistaCalendarioDia()" class="p-2 border border-rose-200 rounded-xl text-xs bg-white">
+                                <h3 class="font-bold text-rose-800 text-xs uppercase">📅 Calendario Mensual de Citas y Disponibilidad</h3>
+                                <p class="text-[11px] text-slate-500">Toca un día para consultar sus horarios o bloquear/liberar turnos.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="cambiarMesCalendario(-1)" class="bg-white border border-rose-200 text-rose-700 px-3 py-1 rounded-lg text-xs font-bold hover:bg-rose-100">◀ Mes</button>
+                                <span id="etiquetaMesCalendario" class="text-xs font-bold text-rose-800 min-w-[125px] text-center"></span>
+                                <button type="button" onclick="cambiarMesCalendario(1)" class="bg-white border border-rose-200 text-rose-700 px-3 py-1 rounded-lg text-xs font-bold hover:bg-rose-100">Mes ▶</button>
                             </div>
                         </div>
-                        <div id="gridDisponibilidadDia" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 pt-2 text-xs">
-                            <p class="text-slate-400 italic col-span-full">Selecciona una fecha arriba para ver los turnos libres y ocupados del día...</p>
+
+                        <div class="flex flex-wrap gap-3 text-[11px] text-slate-600">
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Día con cita(s)</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Día disponible</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span> Bloqueado / excepción</span>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-rose-700 uppercase">
+                            <div>Lun</div>
+                            <div>Mar</div>
+                            <div>Mié</div>
+                            <div>Jue</div>
+                            <div>Vie</div>
+                            <div>Sáb</div>
+                            <div>Dom</div>
+                        </div>
+
+                        <div id="gridCalendarioMensual" class="grid grid-cols-7 gap-1.5 text-xs"></div>
+
+                        <div class="pt-3 border-t border-rose-200/80 space-y-2">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <span class="text-xs font-bold text-rose-800">Horarios del día: <span id="fechaSeleccionadaLabel" class="underline"></span></span>
+                                <input type="date" id="filtroFechaAgenda" onchange="sincronizarFechaDesdeInput()" class="p-1.5 border border-rose-200 rounded-xl text-xs bg-white">
+                            </div>
+                            <div id="gridDisponibilidadDia" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs">
+                                <p class="text-slate-400 italic col-span-full">Toca un día del calendario para ver sus horarios.</p>
+                            </div>
                         </div>
                     </div>
 
@@ -832,33 +860,37 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
-         // Leer si el modo diciembre estaba activo en la memoria
-let modoDiciembre = localStorage.getItem('gossip_modoDiciembre') === 'true';
-let ocultarSaldosPersonal = false;
-let gastosExtrasEsposo = [];
+        let modoDiciembre = localStorage.getItem('gossip_modoDiciembre') === 'true';
+        let ocultarSaldosPersonal = false;
+        let gastosExtrasEsposo = [];
+        let fechaCalendarioBase = new Date();
+        let fechaSeleccionadaCalendario = new Date().toISOString().split('T')[0];
 
         function toggleModoDiciembre() {
-    modoDiciembre = !modoDiciembre;
-    
-    // 👉 1. Guardar el estado en la memoria del navegador
-    localStorage.setItem('gossip_modoDiciembre', modoDiciembre ? 'true' : 'false');
-    db.collection("configuracion").doc("modoDiciembre").set({ activo: modoDiciembre });
-    const btn = document.getElementById('btnModoDiciembre'); // O el ID que tenga tu botón
-    if(modoDiciembre) {
-        if(btn) {
-            btn.className = "text-xs bg-emerald-600 ..."; // mantén tus clases originales
-            btn.innerText = "🎄 Modo Diciembre Activo (8am-10:30pm)";
+            modoDiciembre = !modoDiciembre;
+            localStorage.setItem('gossip_modoDiciembre', modoDiciembre ? 'true' : 'false');
+            db.collection("configuracion").doc("modoDiciembre").set({ activo: modoDiciembre });
+            const btn = document.getElementById('btnModoDiciembre');
+            if(modoDiciembre) {
+                if(btn) {
+                    btn.className = "text-xs bg-emerald-600 text-white border border-emerald-700 px-2.5 py-1 rounded-full font-bold";
+                    btn.innerText = "🎄 Modo Diciembre Activo (8am-10:30pm)";
+                }
+            } else {
+                if(btn) {
+                    btn.className = "text-xs bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-full font-bold";
+                    btn.innerText = "🎄 Modo Normal (8am-7:30pm)";
+                }
+            }
+            if(document.getElementById('pubFecha')) {
+                cargarHorariosDisponibles();
+            }
+            if(!document.getElementById('seccion-agenda').classList.contains('hidden')) {
+                renderCalendarioMensual();
+                renderVistaCalendarioDia();
+            }
         }
-    } else {
-        if(btn) {
-            btn.className = "text-xs bg-purple-600 ..."; // mantén tus clases originales
-            btn.innerText = "🎄 Modo Normal (8am-7:30pm)";
-        }
-    }
-    if(document.getElementById('pubFecha')) {
-        cargarHorariosDisponibles();
-    }
-}
+
         function toggleOcultarSaldos() {
             ocultarSaldosPersonal = !ocultarSaldosPersonal;
             const btn = document.getElementById('btnOcultarSaldos');
@@ -988,6 +1020,7 @@ let gastosExtrasEsposo = [];
             citas.sort((a,b) => new Date(a.fechaHora) - new Date(b.fechaHora));
             if(!document.getElementById('seccion-agenda').classList.contains('hidden')) {
                 renderCitas();
+                renderCalendarioMensual();
                 if(document.getElementById('filtroFechaAgenda').value) renderVistaCalendarioDia();
             }
             calcularFinanzas();
@@ -1003,11 +1036,19 @@ let gastosExtrasEsposo = [];
         db.collection("bloqueos").onSnapshot(snapshot => {
             bloqueos = snapshot.docs.map(doc => ({ idDoc: doc.id, ...doc.data() }));
             renderBloqueos();
+            if(!document.getElementById('seccion-agenda').classList.contains('hidden')) {
+                renderCalendarioMensual();
+                renderVistaCalendarioDia();
+            }
         });
 
         db.collection("excepciones").onSnapshot(snapshot => {
             excepciones = snapshot.docs.map(doc => ({ idDoc: doc.id, ...doc.data() }));
             renderExcepciones();
+            if(!document.getElementById('seccion-agenda').classList.contains('hidden')) {
+                renderCalendarioMensual();
+                renderVistaCalendarioDia();
+            }
         });
 
         db.collection("tintas").onSnapshot(snapshot => {
@@ -1064,7 +1105,10 @@ let gastosExtrasEsposo = [];
         db.collection("configuracion").doc("bloqueosManuales").onSnapshot(doc => {
             if(doc.exists) {
                 bloqueosManualesDia = doc.data().datos || {};
-                if(document.getElementById('filtroFechaAgenda')?.value) renderVistaCalendarioDia();
+                if(!document.getElementById('seccion-agenda').classList.contains('hidden')) {
+                    renderCalendarioMensual();
+                    if(document.getElementById('filtroFechaAgenda')?.value) renderVistaCalendarioDia();
+                }
             }
         });
 
@@ -1075,19 +1119,23 @@ let gastosExtrasEsposo = [];
             renderCategoriasFinanzas();
             calcularFinanzas();
         });
+
         db.collection("configuracion").doc("modoDiciembre").onSnapshot(function(doc) {
-    if(!doc.exists) return;
-    modoDiciembre = doc.data().activo === true;
-    var btn = document.getElementById('btnModoDiciembre');
-    if(btn) { btn.innerText = modoDiciembre ? "🎄 Modo Diciembre Activo (8am-10:30pm)" : "🎄 Modo Normal (8am-7:30pm)"; }
-    if(document.getElementById('pubFecha') && document.getElementById('pubFecha').value) { cargarHorariosDisponibles(); }
-    if(document.getElementById('filtroFechaAgenda') && document.getElementById('filtroFechaAgenda').value) { renderVistaCalendarioDia(); }
-});
+            if(!doc.exists) return;
+            modoDiciembre = doc.data().activo === true;
+            var btn = document.getElementById('btnModoDiciembre');
+            if(btn) { btn.innerText = modoDiciembre ? "🎄 Modo Diciembre Activo (8am-10:30pm)" : "🎄 Modo Normal (8am-7:30pm)"; }
+            if(document.getElementById('pubFecha') && document.getElementById('pubFecha').value) { cargarHorariosDisponibles(); }
+            if(!document.getElementById('seccion-agenda').classList.contains('hidden')) {
+                renderCalendarioMensual();
+                if(document.getElementById('filtroFechaAgenda') && document.getElementById('filtroFechaAgenda').value) { renderVistaCalendarioDia(); }
+            }
+        });
 
         setupCanvas('canvasMapping');
 
         if(document.getElementById('filtroFechaAgenda')) {
-            document.getElementById('filtroFechaAgenda').valueAsDate = new Date();
+            document.getElementById('filtroFechaAgenda').value = fechaSeleccionadaCalendario;
         }
 
         function setupCanvas(id) {
@@ -1131,6 +1179,7 @@ let gastosExtrasEsposo = [];
             document.getElementById(`tab-${tab}`).classList.add('active');
             if(tab === 'agenda') {
                 renderCitas();
+                renderCalendarioMensual();
                 if(document.getElementById('filtroFechaAgenda').value) renderVistaCalendarioDia();
             }
             if(tab === 'expedientes') renderExpedientes();
@@ -1340,123 +1389,225 @@ let gastosExtrasEsposo = [];
         }
 
         function cargarHorariosDisponibles() {
-    const fechaSel = document.getElementById('pubFecha').value;
-    const cont = document.getElementById('contenedorHorarios');
-    document.getElementById('pubHoraSeleccionada').value = '';
+            const fechaSel = document.getElementById('pubFecha').value;
+            const cont = document.getElementById('contenedorHorarios');
+            document.getElementById('pubHoraSeleccionada').value = '';
 
-    if(!fechaSel) return;
+            if(!fechaSel) return;
 
-    const seleccionados = Array.from(document.querySelectorAll('input[name="pubServicio"]:checked'));
-    let tiempoRequeridoMin = 180; // Por defecto 3 hrs (Pestañas / Micro)
-    if(seleccionados.length > 0) {
-        tiempoRequeridoMin = seleccionados.reduce((acc, c) => acc + parseInt(c.getAttribute('data-tiempo')), 0);
-    }
-
-    const diaSemanaSel = new Date(`${fechaSel}T00:00:00`).getDay();
-    const esExcepcionLibre = excepciones.some(ex => ex.fecha === fechaSel);
-
-    // Revisar si para esta fecha hay un bloqueo escolar activo en la pestaña de Bloqueos
-    let tieneBloqueoEscolarActivo = false;
-    if (!esExcepcionLibre && !modoDiciembre) {
-        tieneBloqueoEscolarActivo = bloqueos.some(b => {
-            const dentroDeRango = (!b.fechaInicio || fechaSel >= b.fechaInicio) && (!b.fechaFin || fechaSel <= b.fechaFin);
-            if (dentroDeRango && b.diasRecurrentes && b.diasRecurrentes.includes(diaSemanaSel.toString())) {
-                // Detecta si el bloqueo es el escolar (por ejemplo si bloquea horas de mañana/tarde)
-                return true;
+            const seleccionados = Array.from(document.querySelectorAll('input[name="pubServicio"]:checked'));
+            let tiempoRequeridoMin = 180;
+            if(seleccionados.length > 0) {
+                tiempoRequeridoMin = seleccionados.reduce((acc, c) => acc + parseInt(c.getAttribute('data-tiempo')), 0);
             }
-            return false;
-        });
-    }
 
-    let horasDisponiblesBase = [];
+            const diaSemanaSel = new Date(`${fechaSel}T00:00:00`).getDay();
+            const esExcepcionLibre = excepciones.some(ex => ex.fecha === fechaSel);
 
-        if (modoDiciembre) {
-        // Horario de diciembre con turnos fijos exactos
-        horasDisponiblesBase = ["08:00", "11:00", "14:00", "17:00", "20:00", "22:30"];
-    }else if (tieneBloqueoEscolarActivo) {
-        // Si hay bloqueo escolar activo, se muestran tus horarios alternativos (ej. 8:00, 1:00 PM, 6:00 PM)
-        horasDisponiblesBase = ["08:00", "13:00", "18:00"];
-    } else {
-        // Días libres, sin bloqueo o fines de semana: Tus horas fijas normales
-        horasDisponiblesBase = ["08:00", "11:00", "14:00", "17:00", "19:30"];
-    }
+            let tieneBloqueoEscolarActivo = false;
+            if (!esExcepcionLibre && !modoDiciembre) {
+                tieneBloqueoEscolarActivo = bloqueos.some(b => {
+                    const dentroDeRango = (!b.fechaInicio || fechaSel >= b.fechaInicio) && (!b.fechaFin || fechaSel <= b.fechaFin);
+                    if (dentroDeRango && b.diasRecurrentes && b.diasRecurrentes.includes(diaSemanaSel.toString())) {
+                        return true;
+                    }
+                    return false;
+                });
+            }
 
-    // Liberación dinámica si hay servicios cortos (ej. depilación) que dejan huecos libres
-    const citasDelDia = citas.filter(c => c.estado !== 'Cancelada' && c.fechaHora.startsWith(fechaSel));
-    citasDelDia.forEach(c => {
-        const duracionCitaMs = (c.duracionMin || 180) * 60 * 1000;
-        const horaFinCita = new Date(new Date(c.fechaHora).getTime() + duracionCitaMs);
-        const horasFin = String(horaFinCita.getHours()).padStart(2, '0');
-        const minsFin = String(horaFinCita.getMinutes()).padStart(2, '0');
-        const horaLibreCalculada = `${horasFin}:${minsFin}`;
+            let horasDisponiblesBase = [];
 
-        if (horasFin < 21 && !horasDisponiblesBase.includes(horaLibreCalculada)) {
-            horasDisponiblesBase.push(horaLibreCalculada);
-        }
-    });
+            if (modoDiciembre) {
+                horasDisponiblesBase = ["08:00", "11:00", "14:00", "17:00", "20:00", "22:30"];
+            } else if (tieneBloqueoEscolarActivo) {
+                horasDisponiblesBase = ["08:00", "13:00", "18:00"];
+            } else {
+                horasDisponiblesBase = ["08:00", "11:00", "14:00", "17:00", "19:30"];
+            }
 
-    horasDisponiblesBase.sort();
+            const citasDelDia = citas.filter(c => c.estado !== 'Cancelada' && c.fechaHora.startsWith(fechaSel));
+            citasDelDia.forEach(c => {
+                const duracionCitaMs = (c.duracionMin || 180) * 60 * 1000;
+                const horaFinCita = new Date(new Date(c.fechaHora).getTime() + duracionCitaMs);
+                const horasFin = String(horaFinCita.getHours()).padStart(2, '0');
+                const minsFin = String(horaFinCita.getMinutes()).padStart(2, '0');
+                const horaLibreCalculada = `${horasFin}:${minsFin}`;
 
-    cont.innerHTML = '';
-    const ahoraMs = new Date().getTime();
-    const margen4HorasMs = 4 * 60 * 60 * 1000; // Regla de 4 horas
-
-    horasDisponiblesBase.forEach(hora => {
-        const timestampDeseado = new Date(`${fechaSel}T${hora}:00`).getTime();
-        const margenMs = tiempoRequeridoMin * 60 * 1000;
-
-        const esMenorA4Horas = timestampDeseado < (ahoraMs + margen4HorasMs);
-
-        const ocupadoCita = citas.some(c => {
-            if(c.estado === 'Cancelada') return false;
-            const timeCita = new Date(c.fechaHora).getTime();
-            const duracionCitaMs = (c.duracionMin || 180) * 60 * 1000;
-            return (timestampDeseado < timeCita + duracionCitaMs) && (timestampDeseado + margenMs > timeCita);
-        });
-
-        let ocupadoBloqueo = false;
-        if(!esExcepcionLibre) {
-            ocupadoBloqueo = bloqueos.some(b => {
-                const inicioB = new Date(`${fechaSel}T${b.horaInicio}:00`).getTime();
-                const finB = new Date(`${fechaSel}T${b.horaFin}:00`).getTime();
-                const dentroDeRango = (!b.fechaInicio || fechaSel >= b.fechaInicio) && (!b.fechaFin || fechaSel <= b.fechaFin);
-
-                if(dentroDeRango && b.diasRecurrentes && b.diasRecurrentes.includes(diaSemanaSel.toString())) {
-                    return (timestampDeseado < finB) && (timestampDeseado + margenMs > inicioB);
+                if (horasFin < 21 && !horasDisponiblesBase.includes(horaLibreCalculada)) {
+                    horasDisponiblesBase.push(horaLibreCalculada);
                 }
-                return false;
+            });
+
+            horasDisponiblesBase.sort();
+
+            cont.innerHTML = '';
+            const ahoraMs = new Date().getTime();
+            const margen4HorasMs = 4 * 60 * 60 * 1000;
+
+            horasDisponiblesBase.forEach(hora => {
+                const timestampDeseado = new Date(`${fechaSel}T${hora}:00`).getTime();
+                const margenMs = tiempoRequeridoMin * 60 * 1000;
+
+                const esMenorA4Horas = timestampDeseado < (ahoraMs + margen4HorasMs);
+
+                const ocupadoCita = citas.some(c => {
+                    if(c.estado === 'Cancelada') return false;
+                    const timeCita = new Date(c.fechaHora).getTime();
+                    const duracionCitaMs = (c.duracionMin || 180) * 60 * 1000;
+                    return (timestampDeseado < timeCita + duracionCitaMs) && (timestampDeseado + margenMs > timeCita);
+                });
+
+                let ocupadoBloqueo = false;
+                if(!esExcepcionLibre) {
+                    ocupadoBloqueo = bloqueos.some(b => {
+                        const inicioB = new Date(`${fechaSel}T${b.horaInicio}:00`).getTime();
+                        const finB = new Date(`${fechaSel}T${b.horaFin}:00`).getTime();
+                        const dentroDeRango = (!b.fechaInicio || fechaSel >= b.fechaInicio) && (!b.fechaFin || fechaSel <= b.fechaFin);
+
+                        if(dentroDeRango && b.diasRecurrentes && b.diasRecurrentes.includes(diaSemanaSel.toString())) {
+                            return (timestampDeseado < finB) && (timestampDeseado + margenMs > inicioB);
+                        }
+                        return false;
+                    });
+                }
+
+                const manualBloqueado = bloqueosManualesDia[fechaSel]?.[hora] === true;
+                const estaBloqueado = esMenorA4Horas || ocupadoCita || ocupadoBloqueo || manualBloqueado;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-2.5 rounded-xl text-xs font-bold border ${estaBloqueado ? 'bg-gray-200 text-gray-400 border-gray-300 line-through cursor-not-allowed' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}`;
+                btn.innerText = hora;
+                btn.disabled = estaBloqueado;
+
+                if(!estaBloqueado) {
+                    btn.onclick = () => {
+                        document.querySelectorAll('#contenedorHorarios button').forEach(b => {
+                            if(!b.disabled) b.className = 'p-2.5 rounded-xl text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200';
+                        });
+                        btn.className = 'p-2.5 rounded-xl text-xs font-bold border bg-rose-600 text-white border-rose-600';
+                        document.getElementById('pubHoraSeleccionada').value = hora;
+                    };
+                }
+                cont.appendChild(btn);
             });
         }
 
-        const manualBloqueado = bloqueosManualesDia[fechaSel]?.[hora] === true;
-        const estaBloqueado = esMenorA4Horas || ocupadoCita || ocupadoBloqueo || manualBloqueado;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `p-2.5 rounded-xl text-xs font-bold border ${estaBloqueado ? 'bg-gray-200 text-gray-400 border-gray-300 line-through cursor-not-allowed' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}`;
-        btn.innerText = hora;
-        btn.disabled = estaBloqueado;
-
-        if(!estaBloqueado) {
-            btn.onclick = () => {
-                document.querySelectorAll('#contenedorHorarios button').forEach(b => {
-                    if(!b.disabled) b.className = 'p-2.5 rounded-xl text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200';
-                });
-                btn.className = 'p-2.5 rounded-xl text-xs font-bold border bg-rose-600 text-white border-rose-600';
-                document.getElementById('pubHoraSeleccionada').value = hora;
-            };
+        function cambiarMesCalendario(deltaMes) {
+            fechaCalendarioBase = new Date(
+                fechaCalendarioBase.getFullYear(),
+                fechaCalendarioBase.getMonth() + deltaMes,
+                1
+            );
+            renderCalendarioMensual();
         }
-        cont.appendChild(btn);
-    });
-}
+
+        function sincronizarFechaDesdeInput() {
+            const val = document.getElementById('filtroFechaAgenda').value;
+            if (!val) return;
+            fechaSeleccionadaCalendario = val;
+            const partes = val.split('-');
+            fechaCalendarioBase = new Date(parseInt(partes[0]), parseInt(partes[1]) - 1, 1);
+            renderCalendarioMensual();
+            renderVistaCalendarioDia();
+        }
+
+        function seleccionarDiaCalendario(fechaISO) {
+            fechaSeleccionadaCalendario = fechaISO;
+            if (document.getElementById('filtroFechaAgenda')) {
+                document.getElementById('filtroFechaAgenda').value = fechaISO;
+            }
+            renderCalendarioMensual();
+            renderVistaCalendarioDia();
+        }
+
+        function renderCalendarioMensual() {
+            const grid = document.getElementById('gridCalendarioMensual');
+            const etiqueta = document.getElementById('etiquetaMesCalendario');
+            const fechaLabel = document.getElementById('fechaSeleccionadaLabel');
+            if (!grid || !etiqueta) return;
+
+            const anio = fechaCalendarioBase.getFullYear();
+            const mes = fechaCalendarioBase.getMonth();
+
+            const nombreMes = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(new Date(anio, mes, 1));
+            etiqueta.innerText = nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1);
+
+            if (fechaLabel) {
+                const p = fechaSeleccionadaCalendario.split('-');
+                fechaLabel.innerText = p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : fechaSeleccionadaCalendario;
+            }
+
+            const primerDiaMes = new Date(anio, mes, 1);
+            const inicioSemanaOffset = (primerDiaMes.getDay() + 6) % 7;
+            const totalDiasMes = new Date(anio, mes + 1, 0).getDate();
+
+            let celdasHtml = '';
+
+            for (let i = 0; i < inicioSemanaOffset; i++) {
+                celdasHtml += `<div class="p-2 rounded-xl bg-transparent"></div>`;
+            }
+
+            for (let dia = 1; dia <= totalDiasMes; dia++) {
+                const mesStr = String(mes + 1).padStart(2, '0');
+                const diaStr = String(dia).padStart(2, '0');
+                const fechaISO = `${anio}-${mesStr}-${diaStr}`;
+                const diaSemana = new Date(`${fechaISO}T00:00:00`).getDay();
+                const esExcepcionLibre = excepciones.some(ex => ex.fecha === fechaISO);
+
+                const citasDia = citas.filter(c => c.estado !== 'Cancelada' && c.fechaHora && c.fechaHora.startsWith(fechaISO));
+                const tieneCita = citasDia.length > 0;
+                const tieneBloqueo = !esExcepcionLibre && bloqueos.some(b => {
+                    const dentroDeRango = (!b.fechaInicio || fechaISO >= b.fechaInicio) && (!b.fechaFin || fechaISO <= b.fechaFin);
+                    return dentroDeRango && b.diasRecurrentes && b.diasRecurrentes.includes(diaSemana.toString());
+                });
+                const esSeleccionado = fechaISO === fechaSeleccionadaCalendario;
+
+                let estiloCelda = 'bg-white border-rose-100 text-slate-700 hover:bg-rose-50';
+                if (tieneCita) {
+                    estiloCelda = 'bg-rose-100/90 border-rose-300 text-rose-900 hover:bg-rose-200/80';
+                } else if (tieneBloqueo) {
+                    estiloCelda = 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200/70';
+                }
+
+                if (esSeleccionado) {
+                    estiloCelda += ' ring-2 ring-rose-600 border-rose-600';
+                }
+
+                const indicador = tieneCita
+                    ? `<span class="bg-rose-600 text-white text-[10px] font-bold px-1.5 rounded-full">${citasDia.length}</span>`
+                    : (tieneBloqueo
+                        ? `<span class="w-2 h-2 rounded-full bg-slate-400"></span>`
+                        : `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>`);
+
+                const textoResumen = tieneCita
+                    ? citasDia.map(c => c.nombre.split('(')[0].trim()).join(', ')
+                    : (tieneBloqueo ? 'Bloqueo' : 'Disponible');
+
+                celdasHtml += `
+                    <button type="button" onclick="seleccionarDiaCalendario('${fechaISO}')" class="min-h-[58px] p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${estiloCelda}">
+                        <div class="flex justify-between items-center w-full">
+                            <span class="font-bold text-xs">${dia}</span>
+                            ${indicador}
+                        </div>
+                        <span class="text-[10px] leading-tight truncate w-full font-medium ${tieneCita ? 'text-rose-700' : 'text-slate-400'}">
+                            ${textoResumen}
+                        </span>
+                    </button>
+                `;
+            }
+
+            grid.innerHTML = celdasHtml;
+        }
+
         function renderVistaCalendarioDia() {
             const fechaVal = document.getElementById('filtroFechaAgenda').value;
             const grid = document.getElementById('gridDisponibilidadDia');
             if(!fechaVal || !grid) return;
 
-                const horasJornada = modoDiciembre 
-        ? ["08:00", "11:00", "13:00", "13:30", "14:00", "14:30", "17:00", "17:30", "18:00", "19:00", "19:30", "20:00", "22:30"]
-        : ["08:00", "10:00", "11:00", "13:00", "13:30", "14:00", "17:00", "17:30", "18:00", "19:00", "19:30"];
+            const horasJornada = modoDiciembre 
+                ? ["08:00", "11:00", "13:00", "13:30", "14:00", "14:30", "17:00", "17:30", "18:00", "19:00", "19:30", "20:00", "22:30"]
+                : ["08:00", "10:00", "11:00", "13:00", "13:30", "14:00", "17:00", "17:30", "18:00", "19:00", "19:30"];
 
             const diaSemana = new Date(`${fechaVal}T00:00:00`).getDay();
             const esExcepcionLibre = excepciones.some(ex => ex.fecha === fechaVal);
@@ -1518,6 +1669,7 @@ let gastosExtrasEsposo = [];
             if(!bloqueosManualesDia[fecha]) bloqueosManualesDia[fecha] = {};
             bloqueosManualesDia[fecha][hora] = !bloqueosManualesDia[fecha][hora];
             await db.collection("configuracion").doc("bloqueosManuales").set({ datos: bloqueosManualesDia });
+            renderCalendarioMensual();
             renderVistaCalendarioDia();
         }
 
@@ -1546,7 +1698,7 @@ let gastosExtrasEsposo = [];
                 monto: montoTotal,
                 estado: 'Pendiente'
             });
-           document.getElementById('pubMensajeExito').classList.remove('hidden');
+            document.getElementById('pubMensajeExito').classList.remove('hidden');
             e.target.reset();
             calcularResumenPublico();
         }
@@ -1988,7 +2140,6 @@ let gastosExtrasEsposo = [];
             }).join('');
         }
 
-        // MÓDULO BLÍSTERES DE PESTAÑAS
         async function actualizarCantidadBlister(idDoc, itemIndex, nuevaCantidad) {
             const val = parseInt(nuevaCantidad);
             if(isNaN(val)) return;
@@ -2035,7 +2186,6 @@ let gastosExtrasEsposo = [];
             }).join('');
         }
 
-        // MÓDULO MIS DEUDAS
         function abrirModalDeuda() {
             document.getElementById('boxFormDeuda').classList.remove('hidden');
             document.getElementById('deudaEditId').value = '';
