@@ -375,32 +375,36 @@
 
             <!-- 3. SECCIÓN AGENDA Y CITAS -->
             <section id="seccion-agenda" class="space-y-6 hidden">
-                <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-rose-100 space-y-5">
+                <div class="bg-white p-3 md:p-6 rounded-2xl shadow-sm border border-rose-100 space-y-5">
                     <div class="flex justify-between items-center pb-2 border-b border-rose-100">
                         <h2 class="text-lg font-bold text-rose-700">📖 Agenda, Calendario y Citas Programadas</h2>
                         <span id="contadorCitas" class="text-xs bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full font-bold">0 citas</span>
                     </div>
 
-                    <div class="p-4 bg-rose-50/50 rounded-2xl border border-rose-200 space-y-4">
+                    <div class="p-2.5 md:p-4 bg-rose-50/50 rounded-2xl border border-rose-200 space-y-3">
                         <div class="flex flex-wrap justify-between items-center gap-2">
                             <div>
                                 <h3 class="font-bold text-rose-800 text-xs uppercase">📅 Calendario Mensual de Horarios y Citas</h3>
-                                <p class="text-[9px] text-slate-500">Cada recuadro muestra tus horarios fijos; los ocupados o bloqueados salen tachados y los libres se pueden tocar.</p>
+                                <p class="text-[10px] text-slate-500">En verde salen las horas disponibles y en rojo tachadas las ocupadas.</p>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="cambiarMesCalendario(-1)" class="bg-white border border-rose-200 text-rose-700 px-3 py-1 rounded-lg text-xs font-bold hover:bg-rose-100">◀ Mes</button>
-                                <span id="etiquetaMesCalendario" class="text-xs font-bold text-rose-800 min-w-[125px] text-center"></span>
-                                <button type="button" onclick="cambiarMesCalendario(1)" class="bg-white border border-rose-200 text-rose-700 px-3 py-1 rounded-lg text-xs font-bold hover:bg-rose-100">Mes ▶</button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="btnModoCapturaFace" onclick="toggleModoCapturaFace()" class="bg-white border border-emerald-300 text-emerald-700 px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-50">📸 Modo Captura Face</button>
+                                <button type="button" onclick="cambiarMesCalendario(-1)" class="bg-white border border-rose-200 text-rose-700 px-2.5 py-1 rounded-lg text-xs font-bold hover:bg-rose-100">◀ Mes</button>
+                                <span id="etiquetaMesCalendario" class="text-xs font-bold text-rose-800 min-w-[115px] text-center"></span>
+                                <button type="button" onclick="cambiarMesCalendario(1)" class="bg-white border border-rose-200 text-rose-700 px-2.5 py-1 rounded-lg text-xs font-bold hover:bg-rose-100">Mes ▶</button>
                             </div>
                         </div>
 
                         <div class="flex flex-wrap gap-3 text-[11px] text-slate-600">
-                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Hora libre (toca para agendar)</span>
-                            <span class="inline-flex items-center gap-1"><span class="line-through text-slate-400 font-semibold">08:00</span> Hora ocupada / bloqueada</span>
-                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Día sin citas</span>
+                            <span class="inline-flex items-center gap-1"><span class="text-emerald-700 font-bold">08:00</span> Hora disponible</span>
+                            <span class="inline-flex items-center gap-1"><span class="line-through text-rose-500 font-semibold">08:00</span> Hora ocupada / bloqueada</span>
+                            <span id="leyendaIndicadoresCitas" class="inline-flex items-center gap-2">
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Con citas</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Sin citas</span>
+                            </span>
                         </div>
 
-                        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-rose-700 uppercase">
+                        <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-rose-700 uppercase">
                             <div>Lun</div>
                             <div>Mar</div>
                             <div>Mié</div>
@@ -410,9 +414,9 @@
                             <div>Dom</div>
                         </div>
 
-                        <div id="gridCalendarioMensual" class="grid grid-cols-7 gap-1.5 text-xs"></div>
+                        <div id="gridCalendarioMensual" class="grid grid-cols-7 gap-1 text-xs"></div>
 
-                        <div class="pt-3 border-t border-rose-200/80 space-y-2">
+                        <div id="panelControlRapidoDia" class="pt-3 border-t border-rose-200/80 space-y-2">
                             <div class="flex flex-wrap justify-between items-center gap-2">
                                 <span class="text-xs font-bold text-rose-800">Control rápido del día: <span id="fechaSeleccionadaLabel" class="underline"></span></span>
                                 <input type="date" id="filtroFechaAgenda" onchange="sincronizarFechaDesdeInput()" class="p-1.5 border border-rose-200 rounded-xl text-xs bg-white">
@@ -424,7 +428,7 @@
                     </div>
 
                     <div class="pt-2">
-                        <h3 class="font-bold text-rose-700 text-sm mb-3">📋 Listado Cronológico de Citas</h3>
+                        <h3 class="font-bold text-rose-700 text-sm mb-3">📋 Listado Cronológico de Citas (Realizadas al final)</h3>
                         <div id="contenedorListaCitas" class="space-y-3"></div>
                     </div>
                 </div>
@@ -843,10 +847,30 @@
         const db = firebase.firestore();
 
         let modoDiciembre = localStorage.getItem('gossip_modoDiciembre') === 'true';
+        let modoCapturaFace = false;
         let ocultarSaldosPersonal = false;
         let gastosExtrasEsposo = [];
         let fechaCalendarioBase = new Date();
         let fechaSeleccionadaCalendario = new Date().toISOString().split('T')[0];
+
+        function toggleModoCapturaFace() {
+            modoCapturaFace = !modoCapturaFace;
+            const btn = document.getElementById('btnModoCapturaFace');
+            const leyenda = document.getElementById('leyendaIndicadoresCitas');
+            if (btn) {
+                if (modoCapturaFace) {
+                    btn.className = "bg-emerald-600 text-white border border-emerald-700 px-3 py-1 rounded-lg text-xs font-bold shadow-sm";
+                    btn.innerText = "📸 Vista Limpia Activa";
+                } else {
+                    btn.className = "bg-white border border-emerald-300 text-emerald-700 px-3 py-1 rounded-lg text-xs font-bold hover:bg-emerald-50";
+                    btn.innerText = "📸 Modo Captura Face";
+                }
+            }
+            if (leyenda) {
+                leyenda.classList.toggle('hidden', modoCapturaFace);
+            }
+            renderCalendarioMensual();
+        }
 
         function actualizarTextoBotonDiciembre() {
             const btn = document.getElementById('btnModoDiciembre');
@@ -1533,7 +1557,7 @@
             let celdasHtml = '';
 
             for (let i = 0; i < inicioSemanaOffset; i++) {
-                celdasHtml += `<div class="min-h-[105px] rounded-xl bg-rose-50/20 border border-dashed border-rose-100"></div>`;
+                celdasHtml += `<div class="rounded-xl bg-rose-50/20 border border-dashed border-rose-100"></div>`;
             }
 
             for (let dia = 1; dia <= totalDiasMes; dia++) {
@@ -1546,28 +1570,34 @@
                 const esSeleccionado = fechaISO === fechaSeleccionadaCalendario;
                 const horasInfo = obtenerHorasDiaCalendario(fechaISO);
 
-                let estiloCelda = tieneCita
+                let estiloCelda = (!modoCapturaFace && tieneCita)
                     ? 'bg-rose-50/90 border-rose-300 text-rose-900'
                     : 'bg-white border-rose-100 text-slate-700';
 
-                if (esSeleccionado) {
+                if (!modoCapturaFace && esSeleccionado) {
                     estiloCelda += ' ring-2 ring-rose-600 border-rose-600';
                 }
 
+                const indicadorDiaHtml = modoCapturaFace
+                    ? ''
+                    : (tieneCita
+                        ? `<span class="bg-rose-600 text-white text-[8px] font-bold px-1 rounded-full">${citasDia.length}</span>`
+                        : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>`);
+
                 const listaHorasHtml = horasInfo.map(hObj => {
                     if (hObj.bloqueado) {
-                        return `<span class="block text-[9px] leading-tight text-slate-400 line-through">${hObj.hora}</span>`;
+                        return `<span class="block text-[8.5px] leading-tight text-rose-500 line-through font-medium tracking-tighter">${hObj.hora}</span>`;
                     }
-                    return `<button type="button" onclick="event.stopPropagation(); seleccionarHorarioDesdeCalendario('${fechaISO}', '${hObj.hora}')" class="block w-full text-left text-[9px] leading-tight font-semibold text-rose-700 hover:bg-rose-100 rounded px-0.5">${hObj.hora}</button>`;
+                    return `<button type="button" onclick="event.stopPropagation(); seleccionarHorarioDesdeCalendario('${fechaISO}', '${hObj.hora}')" class="block w-full text-left text-[8.5px] leading-tight font-bold text-emerald-700 hover:bg-emerald-50 rounded tracking-tighter">${hObj.hora}</button>`;
                 }).join('');
 
                 celdasHtml += `
-                    <div onclick="seleccionarDiaCalendario('${fechaISO}')" class="min-h-[105px] p-1.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all ${estiloCelda}">
-                        <div class="flex justify-between items-center w-full border-b border-rose-100 pb-0.5 mb-1">
-                            <span class="font-bold text-xs">${dia}</span>
-                            ${tieneCita ? `<span class="bg-rose-600 text-white text-[9px] font-bold px-1.5 rounded-full">${citasDia.length}</span>` : `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>`}
+                    <div onclick="seleccionarDiaCalendario('${fechaISO}')" class="p-1 rounded-lg border flex flex-col justify-start cursor-pointer transition-all ${estiloCelda}">
+                        <div class="flex justify-between items-center w-full border-b border-rose-100 pb-0.5 mb-0.5">
+                            <span class="font-bold text-[10px] leading-none">${dia}</span>
+                            ${indicadorDiaHtml}
                         </div>
-                        <div class="space-y-0.5 overflow-y-auto max-h-[82px]">
+                        <div class="space-y-0.5">
                             ${listaHorasHtml}
                         </div>
                     </div>
@@ -1800,7 +1830,17 @@
                 cont.innerHTML = `<p class="text-xs text-rose-400 text-center py-4">No hay citas registradas.</p>`;
                 return;
             }
-            cont.innerHTML = citas.map(c => {
+
+            const citasOrdenadas = [...citas].sort((a, b) => {
+                const aRealizada = a.estado === 'Realizada' ? 1 : 0;
+                const bRealizada = b.estado === 'Realizada' ? 1 : 0;
+                if (aRealizada !== bRealizada) {
+                    return aRealizada - bRealizada;
+                }
+                return new Date(a.fechaHora) - new Date(b.fechaHora);
+            });
+
+            cont.innerHTML = citasOrdenadas.map(c => {
                 const start = new Date(c.fechaHora);
                 const end = new Date(start.getTime() + (c.duracionMin || 150) * 60 * 1000);
                 const formatTime = d => d.toISOString().replace(/-|:|\.\d\d\d/g, "");
@@ -1810,19 +1850,20 @@
                 const msgWa = encodeURIComponent(`Hola ${c.nombre.split('(')[0].trim()}, te saludo de Gossip & Glam Studio 👑. Te escribo para confirmar tu cita para el ${new Date(c.fechaHora).toLocaleString()} para: ${c.servicio}. ¿Nos confirmas tu asistencia?`);
                 const waUrl = numLimpio ? `https://wa.me/${numLimpio}?text=${msgWa}` : '#';
                 const nombreLimpio = c.nombre.split('(')[0].trim();
+                const esRealizada = c.estado === 'Realizada';
 
                 return `
-                    <div class="p-4 bg-rose-50/50 rounded-xl border border-rose-100 flex flex-wrap justify-between items-center gap-3">
+                    <div class="p-4 rounded-xl border flex flex-wrap justify-between items-center gap-3 ${esRealizada ? 'bg-slate-50/80 border-slate-200 opacity-75' : 'bg-rose-50/50 border-rose-100'}">
                         <div>
-                            <h4 class="font-bold text-rose-700 text-sm">${c.nombre}</h4>
+                            <h4 class="font-bold text-sm ${esRealizada ? 'text-slate-600' : 'text-rose-700'}">${c.nombre}</h4>
                             <p class="text-xs text-slate-500">📅 ${new Date(c.fechaHora).toLocaleString()} | 💄 ${c.servicio} | 💵 $${c.monto.toFixed(2)} MXN</p>
-                            <span class="inline-block mt-1 px-2 py-0.5 text-[10px] rounded font-bold ${c.estado === 'Realizada' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${c.estado}</span>
+                            <span class="inline-block mt-1 px-2 py-0.5 text-[10px] rounded font-bold ${esRealizada ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${c.estado}</span>
                         </div>
                         <div class="flex flex-wrap gap-2">
                             ${numLimpio ? `<a href="${waUrl}" target="_blank" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">💬 WhatsApp</a>` : ''}
                             <a href="${gcalUrl}" target="_blank" class="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-xs font-semibold">📅 Cal</a>
                             <button onclick="editarCitaForm('${c.idDoc}')" class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-lg text-xs font-semibold">✏️ Editar</button>
-                            <button onclick="marcarCitaRealizadaYRegistrarIngreso('${c.idDoc}', '${nombreLimpio}', ${c.monto}, '${c.servicio}')" class="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-semibold">✓ Realizada</button>
+                            ${!esRealizada ? `<button onclick="marcarCitaRealizadaYRegistrarIngreso('${c.idDoc}', '${nombreLimpio}', ${c.monto}, '${c.servicio}')" class="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg text-xs font-semibold">✓ Realizada</button>` : ''}
                             <button onclick="crearFichaDirectaDesdeCita('${nombreLimpio}')" class="bg-purple-100 text-purple-800 px-3 py-1.5 rounded-lg text-xs font-semibold">📝 Crear Ficha</button>
                             <button onclick="eliminarCita('${c.idDoc}')" class="bg-rose-200 text-rose-700 px-3 py-1.5 rounded-lg text-xs font-semibold">Borrar</button>
                         </div>
@@ -1855,10 +1896,6 @@
                 monto: parseFloat(monto),
                 fecha: fechaHoy
             });
-
-            if(confirm(`✨ Cita realizada e ingreso de $${monto} registrado en Finanzas.\n\n¿Deseas abrir la Ficha Técnica para guardar la mezcla/diseño de ${nombreClienta}?`)) {
-                crearFichaDirectaDesdeCita(nombreClienta);
-            }
         }
 
         function crearFichaDirectaDesdeCita(nombreClienta) {
