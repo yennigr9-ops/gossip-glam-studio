@@ -1560,13 +1560,14 @@
             let celdasHtml = '';
 
             for (let i = 0; i < inicioSemanaOffset; i++) {
-                celdasHtml += `<div class="rounded-xl bg-rose-50/20 border border-dashed border-rose-100"></div>`;
+                celdasHtml += `<div class="p-1"></div>`;
             }
 
             for (let dia = 1; dia <= totalDiasMes; dia++) {
                 const fechaDia = new Date(anio, mes, dia);
                 fechaDia.setHours(0, 0, 0, 0);
                 if (fechaDia < hoy) {
+                    celdasHtml += `<div class="p-1"></div>`;
                     continue;
                 }
 
