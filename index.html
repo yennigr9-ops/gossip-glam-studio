@@ -1542,6 +1542,9 @@
             const anio = fechaCalendarioBase.getFullYear();
             const mes = fechaCalendarioBase.getMonth();
 
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
             const nombreMes = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' }).format(new Date(anio, mes, 1));
             etiqueta.innerText = nombreMes.charAt(0).toUpperCase() + nombreMes.slice(1);
 
@@ -1561,6 +1564,12 @@
             }
 
             for (let dia = 1; dia <= totalDiasMes; dia++) {
+                const fechaDia = new Date(anio, mes, dia);
+                fechaDia.setHours(0, 0, 0, 0);
+                if (fechaDia < hoy) {
+                    continue;
+                }
+
                 const mesStr = String(mes + 1).padStart(2, '0');
                 const diaStr = String(dia).padStart(2, '0');
                 const fechaISO = `${anio}-${mesStr}-${diaStr}`;
