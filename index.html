@@ -26,8 +26,15 @@
             <span class="text-3xl">👑</span>
             <h1 class="text-xl font-bold text-rose-600">Gossip & Glam Studio</h1>
             <p class="text-xs text-rose-400 font-medium">Reserva tu cita en línea</p>
+
+            <!-- MENSAJE DE BIENVENIDA Y ANTICIPO (SIEMPRE VISIBLE: MODO NORMAL Y DICIEMBRE) -->
+            <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-left text-xs text-rose-800 space-y-1">
+                <p class="font-bold text-rose-700">💖 ¡Bienvenida a Gossip & Glam Studio!</p>
+                <p>Toda cita se aparta con un anticipo de <strong>$50 MXN</strong>, el cual se <strong>descuenta del total de tu servicio</strong> el día de tu cita.</p>
+                <p class="text-[11px] text-rose-600">Al finalizar tu registro te aparecerán los datos de la cuenta y el enlace directo a WhatsApp para enviar tu comprobante y confirmar.</p>
+            </div>
             
-            <form onsubmit="reservarClientaPublica(event)" class="space-y-4 text-left pt-2">
+            <form id="formReservaPublica" onsubmit="reservarClientaPublica(event)" class="space-y-4 text-left pt-2">
                 <div>
                     <label class="block text-xs font-semibold text-rose-700 uppercase mb-1">Nombre Completo *</label>
                     <input type="text" id="pubNombre" required placeholder="Tu nombre" class="w-full p-2.5 border border-rose-200 rounded-xl text-sm">
@@ -40,29 +47,33 @@
                 <!-- CATÁLOGO COMPLETO CON MULTI-SELECCIÓN -->
                 <div>
                     <label class="block text-xs font-semibold text-rose-700 uppercase mb-1">Selecciona Servicio(s) Deseado(s) *</label>
-                    <div class="max-h-48 overflow-y-auto border border-rose-200 rounded-xl p-3 bg-rose-50/30 space-y-2 text-xs">
-                        <p class="font-bold text-rose-600 border-b pb-1">✨ Extensión de Pestañas (2.5 hrs)</p>
+                    <div class="max-h-56 overflow-y-auto border border-rose-200 rounded-xl p-3 bg-rose-50/30 space-y-2 text-xs">
+                        <p class="font-bold text-rose-600 border-b pb-1">✨ Extensión de Pestañas (2:30 hrs / Buchilashes 3:00 hrs)</p>
                         <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Pestañas Spire Comic" data-tiempo="150" data-precio="550" onchange="calcularResumenPublico()"> Spire Comic <span>$550</span></label>
                         <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Pestañas Wispy" data-tiempo="150" data-precio="600" onchange="calcularResumenPublico()"> Wispy <span>$600</span></label>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Pestañas Buchilashes XL" data-tiempo="150" data-precio="800" onchange="calcularResumenPublico()"> Buchilashes XL <span>$800</span></label>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Pestañas Buchilashes XL" data-tiempo="180" data-precio="800" onchange="calcularResumenPublico()"> Buchilashes XL (3 hrs) <span>$800</span></label>
                         <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Pestañas Hawaiano" data-tiempo="150" data-precio="450" onchange="calcularResumenPublico()"> Hawaiano <span>$450</span></label>
                         <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Pestañas Egipcio" data-tiempo="150" data-precio="500" onchange="calcularResumenPublico()"> Egipcio <span>$500</span></label>
                         <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Pestañas Griego" data-tiempo="150" data-precio="500" onchange="calcularResumenPublico()"> Griego <span>$500</span></label>
                         <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Pestañas Aurora" data-tiempo="150" data-precio="450" onchange="calcularResumenPublico()"> Aurora <span>$450</span></label>
                         <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Pestañas Volumen Tech" data-tiempo="150" data-precio="600" onchange="calcularResumenPublico()"> Volumen Tech <span>$600</span></label>
 
-                        <p class="font-bold text-rose-600 border-b pb-1 pt-2">🎨 Micropigmentación (2.5 hrs)</p>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Microblading" data-tiempo="150" data-precio="1500" onchange="calcularResumenPublico()"> Microblading <span>$1500</span></label>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Powder Brows" data-tiempo="150" data-precio="1500" onchange="calcularResumenPublico()"> Powder Brows <span>$1500</span></label>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Microlips" data-tiempo="150" data-precio="1500" onchange="calcularResumenPublico()"> Microlips <span>$1500</span></label>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Delineado Ojos" data-tiempo="150" data-precio="1500" onchange="calcularResumenPublico()"> Delineado <span>$1500</span></label>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Delineado + Línea de Luz" data-tiempo="150" data-precio="1500" onchange="calcularResumenPublico()"> Delineado + Línea de luz <span>$1500</span></label>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Retoque Micropigmentación" data-tiempo="150" data-precio="999" onchange="calcularResumenPublico()"> Retoque <span>$999</span></label>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Remoción Química" data-tiempo="90" data-precio="500" onchange="calcularResumenPublico()"> Remoción Química <span>$500</span></label>
+                        <p class="font-bold text-rose-600 border-b pb-1 pt-2">🔁 Retoque y Retiro de Pestañas</p>
+                        <label class="flex justify-between items-center"><input type="checkbox" id="chkRetoquePestanas" name="pubServicio" value="Retoque de Pestañas" data-tiempo="120" data-precio="0" onchange="calcularResumenPublico()"> Retoque de Pestañas (2 hrs) <span>Según set</span></label>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Retiro de Pestañas" data-tiempo="30" data-precio="100" onchange="calcularResumenPublico()"> Retiro de Pestañas (30 min) <span>$100</span></label>
 
-                        <p class="font-bold text-rose-600 border-b pb-1 pt-2">🌿 Cejas & Estilo (2 hrs)</p>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Cejas HD" data-tiempo="120" data-precio="200" onchange="calcularResumenPublico()"> Cejas HD <span>$200</span></label>
-                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Cejas 4K" data-tiempo="120" data-precio="250" onchange="calcularResumenPublico()"> Cejas 4K <span>$250</span></label>
+                        <p class="font-bold text-rose-600 border-b pb-1 pt-2">🎨 Micropigmentación (3:00 hrs)</p>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Microblading" data-tiempo="180" data-precio="1500" onchange="calcularResumenPublico()"> Microblading <span>$1500</span></label>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Powder Brows" data-tiempo="180" data-precio="1500" onchange="calcularResumenPublico()"> Powder Brows <span>$1500</span></label>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Microlips" data-tiempo="180" data-precio="1500" onchange="calcularResumenPublico()"> Microlips <span>$1500</span></label>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Delineado Ojos" data-tiempo="180" data-precio="1500" onchange="calcularResumenPublico()"> Delineado <span>$1500</span></label>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Delineado + Línea de Luz" data-tiempo="180" data-precio="1500" onchange="calcularResumenPublico()"> Delineado + Línea de luz <span>$1500</span></label>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Retoque Micropigmentación" data-tiempo="180" data-precio="999" onchange="calcularResumenPublico()"> Retoque <span>$999</span></label>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Remoción Química" data-tiempo="90" data-precio="500" onchange="calcularResumenPublico()"> Remoción Química (1:30 hr) <span>$500</span></label>
+
+                        <p class="font-bold text-rose-600 border-b pb-1 pt-2">🌿 Cejas & Estilo</p>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Cejas HD" data-tiempo="90" data-precio="200" onchange="calcularResumenPublico()"> Cejas HD (1:30 hr) <span>$200</span></label>
+                        <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Cejas 4K" data-tiempo="120" data-precio="250" onchange="calcularResumenPublico()"> Cejas 4K (2:00 hrs) <span>$250</span></label>
 
                         <p class="font-bold text-rose-600 border-b pb-1 pt-2">🕯️ Depilación con Cera (60 mins)</p>
                         <label class="flex justify-between items-center"><input type="checkbox" name="pubServicio" value="Depilación Facial" data-tiempo="60" data-precio="200" onchange="calcularResumenPublico()"> Facial <span>$200</span></label>
@@ -77,9 +88,24 @@
                     </div>
                 </div>
 
-                <div class="p-3 bg-rose-50 border border-rose-100 rounded-xl flex justify-between text-xs font-bold text-rose-700">
-                    <span>Duración estim.: <strong id="pubTiempoTotal">0 min</strong></span>
-                    <span>Total estim.: <strong id="pubMontoTotal">$0 MXN</strong></span>
+                <!-- LEYENDA Y SELECTOR DE SET PARA RETOQUE DE PESTAÑAS -->
+                <div id="boxRetoquePestanas" class="hidden p-3 bg-amber-50 border border-amber-300 rounded-xl space-y-2 text-xs text-amber-900">
+                    <p class="font-bold">⚠️ Política de Retoque de Pestañas:</p>
+                    <p class="leading-relaxed">Solo se realizan retoques en <strong>trabajos míos</strong> y con <strong>15 a 17 días de aplicación</strong>. Con más días ya no aplica retoque (se agenda como set nuevo).</p>
+                    <div>
+                        <label class="block font-semibold text-amber-800 mb-1">Selecciona el set que traes para ver el precio del retoque *</label>
+                        <select id="pubSetRetoque" onchange="calcularResumenPublico()" class="w-full p-2 border border-amber-300 rounded-lg bg-white text-xs">
+                            <option value="0">-- Elige tu set --</option>
+                            <option value="225" data-set="Hawaiano">Set Hawaiano — $225 MXN</option>
+                            <option value="225" data-set="Aurora">Set Aurora — $225 MXN</option>
+                            <option value="250" data-set="Egipcio">Set Egipcio — $250 MXN</option>
+                            <option value="250" data-set="Griego">Set Griego — $250 MXN</option>
+                            <option value="275" data-set="Spire Comic">Set Spire Comic — $275 MXN</option>
+                            <option value="300" data-set="Wispy">Set Wispy — $300 MXN</option>
+                            <option value="300" data-set="Volumen Tech">Set Volumen Tech — $300 MXN</option>
+                            <option value="400" data-set="Buchilashes XL">Set Buchilashes XL — $400 MXN</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div>
@@ -94,19 +120,53 @@
                     <input type="hidden" id="pubHoraSeleccionada" required>
                 </div>
 
+                <!-- AVISO EXTRA $50 PARA 6:00 AM Y 11:00 PM EN ADELANTE (SOLO MODO DICIEMBRE) -->
+                <div id="pubAvisoHorarioEspecial" class="hidden p-3 bg-purple-50 border border-purple-200 rounded-xl text-xs text-purple-800 font-medium text-left">
+                    🌙/🌅 <strong>Horario especial seleccionado:</strong> Las citas a las <strong>6:00 AM</strong> y de <strong>11:00 PM en adelante</strong> tienen un costo extra de <strong>+$50 MXN</strong> (ya sumado a tu total).
+                </div>
+
+                <!-- RESUMEN DE DURACIÓN, TOTAL Y ANTICIPO -->
+                <div class="p-3 bg-rose-50 border border-rose-100 rounded-xl space-y-1 text-xs font-bold text-rose-700">
+                    <div class="flex justify-between">
+                        <span>Duración estim.: <strong id="pubTiempoTotal">0 min</strong></span>
+                        <span>Total estim.: <strong id="pubMontoTotal">$0.00 MXN</strong></span>
+                    </div>
+                    <div id="pubDetalleExtra50" class="hidden text-[11px] text-purple-700 font-semibold">
+                        + Incluye $50.00 MXN de horario especial (6:00 AM / 11:00 PM+)
+                    </div>
+                    <div class="flex justify-between text-[11px] text-emerald-700 pt-1 border-t border-rose-200/60">
+                        <span>Anticipo para apartar: <strong>$50.00 MXN</strong></span>
+                        <span>Restaría el día de tu cita: <strong id="pubRestanteCita">$0.00 MXN</strong></span>
+                    </div>
+                </div>
+
                 <div class="p-3 bg-rose-50/80 border border-rose-200 rounded-xl text-left space-y-2">
                     <p class="text-[11px] text-rose-800 font-medium leading-relaxed">
-                        🌙 <strong>¿Necesitas una cita después de las 9:00 PM?</strong> Las citas nocturnas tienen un costo extra de +$30 MXN y están sujetas a disponibilidad.
+                        💬 <strong>¿Tienes dudas sobre horarios o retoques?</strong> Escríbeme directo por WhatsApp antes de agendar.
                     </p>
-                    <a href="https://api.whatsapp.com/message/POTWPXJFGZIEK1?autoload=1&app_absent=0" target="_blank" class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm">
-                        📲 Consultar Cita Nocturna por WhatsApp
+                    <a href="https://wa.me/528681633410" target="_blank" class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm">
+                        📲 Consultar por WhatsApp
                     </a>
                 </div>
 
                 <button type="submit" class="w-full btn-glam text-white font-bold py-3 rounded-xl shadow-md text-sm mt-2">💖 Solicitar Cita</button>
             </form>
-            <div id="pubMensajeExito" class="hidden p-4 bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold text-center">
-                <p>¡Solicitud enviada con éxito! Tu cita ha quedado registrada en el sistema.</p>
+
+            <!-- MENSAJE DE ÉXITO + DATOS DE CUENTA + ENLACE WHATSAPP -->
+            <div id="pubMensajeExito" class="hidden p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-xs text-left space-y-3">
+                <p class="font-bold text-center text-sm text-emerald-800">✅ ¡Tu solicitud de cita ha quedado registrada!</p>
+                <p class="text-center">Para <strong>apartar y confirmar tu lugar</strong>, envía el anticipo de <strong>$50 MXN</strong> (se descuenta de tu servicio) a la siguiente cuenta:</p>
+                <div class="bg-white p-3 rounded-lg border border-emerald-200 space-y-1 text-slate-700">
+                    <p><strong>Banco:</strong> BBVA</p>
+                    <p><strong>Titular:</strong> YENNIFER RODRIGUEZ</p>
+                    <p><strong>Tipo:</strong> Tarjeta</p>
+                    <p><strong>Número de tarjeta:</strong> 4152 3142 7802 0741</p>
+                    <p><strong>Monto a apartar:</strong> $50.00 MXN</p>
+                </div>
+                <p id="pubResumenExito" class="text-[11px] text-slate-600 bg-white/80 p-2 rounded border border-emerald-100"></p>
+                <a id="pubLinkWhatsAppComprobante" href="#" target="_blank" class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs shadow-sm">
+                    📲 Enviar comprobante y confirmar cita
+                </a>
             </div>
         </div>
     </div>
@@ -877,7 +937,7 @@
             if (!btn) return;
             if (modoDiciembre) {
                 btn.className = "text-xs bg-emerald-600 text-white border border-emerald-700 px-2.5 py-1 rounded-full font-bold";
-                btn.innerText = "🎄 Modo Diciembre Activo (8am-11pm)";
+                btn.innerText = "🎄 Modo Diciembre Activo (6am-11pm+)";
             } else {
                 btn.className = "text-xs bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-full font-bold";
                 btn.innerText = "🎄 Modo Normal (8am-8pm)";
@@ -1028,6 +1088,9 @@
                 renderCitas();
                 renderCalendarioMensual();
                 if(document.getElementById('filtroFechaAgenda').value) renderVistaCalendarioDia();
+            }
+            if(document.getElementById('pubFecha') && document.getElementById('pubFecha').value) {
+                cargarHorariosDisponibles();
             }
             calcularFinanzas();
         });
@@ -1374,20 +1437,61 @@
             }
         }
 
-        function calcularResumenPublico() {
+        function obtenerExtraHorarioEspecial(hora) {
+            if (!modoDiciembre || !hora) return 0;
+            const [hStr, mStr] = hora.split(':');
+            const minDia = parseInt(hStr) * 60 + parseInt(mStr || 0);
+            if (hora === '06:00' || minDia >= 23 * 60) {
+                return 50;
+            }
+            return 0;
+        }
+
+        function formatearMinutosAHora(totalMin) {
+            const h = Math.floor(totalMin / 60) % 24;
+            const m = totalMin % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function calcularResumenPublico(actualizarHorarios = true) {
+            const chkRetoque = document.getElementById('chkRetoquePestanas');
+            const boxRetoque = document.getElementById('boxRetoquePestanas');
+            const selSetRetoque = document.getElementById('pubSetRetoque');
+
+            if (chkRetoque && boxRetoque) {
+                boxRetoque.classList.toggle('hidden', !chkRetoque.checked);
+            }
+
             const seleccionados = Array.from(document.querySelectorAll('input[name="pubServicio"]:checked'));
             let tiempo = 0;
             let precio = 0;
 
             seleccionados.forEach(c => {
-                tiempo += parseInt(c.getAttribute('data-tiempo'));
-                precio += parseFloat(c.getAttribute('data-precio'));
+                tiempo += parseInt(c.getAttribute('data-tiempo')) || 0;
+                if (c.id === 'chkRetoquePestanas') {
+                    precio += parseFloat(selSetRetoque?.value || 0);
+                } else {
+                    precio += parseFloat(c.getAttribute('data-precio')) || 0;
+                }
             });
 
-            document.getElementById('pubTiempoTotal').innerText = `${tiempo} min`;
-            document.getElementById('pubMontoTotal').innerText = `$${precio.toFixed(2)} MXN`;
+            const horaSel = document.getElementById('pubHoraSeleccionada')?.value || '';
+            const extra50 = obtenerExtraHorarioEspecial(horaSel);
+            const totalFinal = precio + extra50;
+            const restante = Math.max(0, totalFinal - 50);
 
-            if(document.getElementById('pubFecha').value) cargarHorariosDisponibles();
+            document.getElementById('pubTiempoTotal').innerText = `${tiempo} min`;
+            document.getElementById('pubMontoTotal').innerText = `$${totalFinal.toFixed(2)} MXN`;
+            document.getElementById('pubRestanteCita').innerText = `$${restante.toFixed(2)} MXN`;
+
+            const avisoExtra = document.getElementById('pubAvisoHorarioEspecial');
+            const detalleExtra = document.getElementById('pubDetalleExtra50');
+            if (avisoExtra) avisoExtra.classList.toggle('hidden', extra50 === 0);
+            if (detalleExtra) detalleExtra.classList.toggle('hidden', extra50 === 0);
+
+            if (actualizarHorarios && document.getElementById('pubFecha').value) {
+                cargarHorariosDisponibles();
+            }
         }
 
         function obtenerListaHorariosFijos(fechaISO) {
@@ -1406,8 +1510,27 @@
             }
 
             if (modoDiciembre) {
-                return ["08:00", "11:00", "14:00", "17:00", "20:00", "23:00"];
+                const citasDia = citas
+                    .filter(c => c.estado !== 'Cancelada' && c.fechaHora && c.fechaHora.startsWith(fechaISO))
+                    .sort((a, b) => new Date(a.fechaHora) - new Date(b.fechaHora));
+
+                const horasBaseDic = ["06:00", "08:00", "10:30", "13:00", "15:30", "18:00", "20:30", "23:00"];
+                if (citasDia.length === 0) {
+                    return horasBaseDic;
+                }
+
+                const horasSet = new Set(horasBaseDic);
+                citasDia.forEach(c => {
+                    const inicio = new Date(c.fechaHora);
+                    const minFin = inicio.getHours() * 60 + inicio.getMinutes() + (c.duracionMin || 150);
+                    if (minFin >= 6 * 60 && minFin <= 23 * 60 + 30) {
+                        horasSet.add(formatearMinutosAHora(minFin));
+                    }
+                });
+
+                return Array.from(horasSet).sort();
             }
+
             if (tieneBloqueoEscolarActivo) {
                 return ["08:00", "13:00", "18:00"];
             }
@@ -1456,11 +1579,11 @@
             const cont = document.getElementById('contenedorHorarios');
             document.getElementById('pubHoraSeleccionada').value = '';
 
-            if(!fechaSel) return;
+            if (!fechaSel) return;
 
             const seleccionados = Array.from(document.querySelectorAll('input[name="pubServicio"]:checked'));
             let tiempoRequeridoMin = 150;
-            if(seleccionados.length > 0) {
+            if (seleccionados.length > 0) {
                 tiempoRequeridoMin = seleccionados.reduce((acc, c) => acc + parseInt(c.getAttribute('data-tiempo')), 0);
             }
 
@@ -1469,24 +1592,28 @@
 
             horasDisponiblesBase.forEach(hora => {
                 const estaBloqueado = estaHoraOcupadaEnDia(fechaSel, hora, tiempoRequeridoMin);
+                const extra50 = obtenerExtraHorarioEspecial(hora);
 
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `p-2.5 rounded-xl text-xs font-bold border ${estaBloqueado ? 'bg-gray-200 text-gray-400 border-gray-300 line-through cursor-not-allowed' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}`;
-                btn.innerText = hora;
+                btn.className = `p-2 rounded-xl text-xs font-bold border ${estaBloqueado ? 'bg-gray-200 text-gray-400 border-gray-300 line-through cursor-not-allowed' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}`;
+                btn.innerHTML = extra50 > 0 && !estaBloqueado ? `${hora}<span class="block text-[9px] text-purple-700">+$50</span>` : hora;
                 btn.disabled = estaBloqueado;
 
-                if(!estaBloqueado) {
+                if (!estaBloqueado) {
                     btn.onclick = () => {
                         document.querySelectorAll('#contenedorHorarios button').forEach(b => {
-                            if(!b.disabled) b.className = 'p-2.5 rounded-xl text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200';
+                            if (!b.disabled) b.className = 'p-2 rounded-xl text-xs font-bold border bg-rose-50 text-rose-700 border-rose-200';
                         });
-                        btn.className = 'p-2.5 rounded-xl text-xs font-bold border bg-rose-600 text-white border-rose-600';
+                        btn.className = 'p-2 rounded-xl text-xs font-bold border bg-rose-600 text-white border-rose-600';
                         document.getElementById('pubHoraSeleccionada').value = hora;
+                        calcularResumenPublico(false);
                     };
                 }
                 cont.appendChild(btn);
             });
+
+            calcularResumenPublico(false);
         }
 
         function obtenerHorasDiaCalendario(fechaISO) {
@@ -1695,12 +1822,36 @@
             const hora = document.getElementById('pubHoraSeleccionada').value;
 
             const seleccionados = Array.from(document.querySelectorAll('input[name="pubServicio"]:checked'));
-            if(seleccionados.length === 0) { alert('⚠️ Por favor selecciona al menos un servicio.'); return; }
-            if(!hora) { alert('⚠️ Por favor selecciona una hora disponible.'); return; }
+            if (seleccionados.length === 0) { alert('⚠️ Por favor selecciona al menos un servicio.'); return; }
+            if (!hora) { alert('⚠️ Por favor selecciona una hora disponible.'); return; }
 
-            const serviciosTxt = seleccionados.map(c => c.value).join(', ');
-            let tiempoTotalMin = seleccionados.reduce((acc, c) => acc + parseInt(c.getAttribute('data-tiempo')), 0);
-            let montoTotal = seleccionados.reduce((acc, c) => acc + parseFloat(c.getAttribute('data-precio')), 0);
+            const chkRetoque = document.getElementById('chkRetoquePestanas');
+            const selSetRetoque = document.getElementById('pubSetRetoque');
+            if (chkRetoque?.checked && (!selSetRetoque || parseFloat(selSetRetoque.value) <= 0)) {
+                alert('⚠️ Selecciona qué set de pestañas traes para calcular el precio de tu retoque.');
+                return;
+            }
+
+            const nombresServicios = seleccionados.map(c => {
+                if (c.id === 'chkRetoquePestanas') {
+                    const opt = selSetRetoque.options[selSetRetoque.selectedIndex];
+                    return `Retoque de Pestañas (${opt.getAttribute('data-set')})`;
+                }
+                return c.value;
+            });
+
+            const extra50 = obtenerExtraHorarioEspecial(hora);
+            if (extra50 > 0) {
+                nombresServicios.push('Extra horario especial (6:00 AM / 11:00 PM+)');
+            }
+
+            const serviciosTxt = nombresServicios.join(', ');
+            const tiempoTotalMin = seleccionados.reduce((acc, c) => acc + parseInt(c.getAttribute('data-tiempo')), 0);
+            const subtotalServicios = seleccionados.reduce((acc, c) => {
+                if (c.id === 'chkRetoquePestanas') return acc + parseFloat(selSetRetoque.value || 0);
+                return acc + parseFloat(c.getAttribute('data-precio') || 0);
+            }, 0);
+            const montoTotal = subtotalServicios + extra50;
 
             await db.collection("citas").add({
                 id: Date.now(),
@@ -1712,9 +1863,17 @@
                 monto: montoTotal,
                 estado: 'Pendiente'
             });
+
+            const whatsappEstudio = '528681633410';
+            const textoResumen = `Clienta: ${nombre} | Fecha: ${fecha} a las ${hora} | Servicios: ${serviciosTxt} | Total: $${montoTotal.toFixed(2)} MXN (Anticipo $50 MXN, restaría $${Math.max(0, montoTotal - 50).toFixed(2)} MXN)`;
+            document.getElementById('pubResumenExito').innerText = textoResumen;
+
+            const msgWa = encodeURIComponent(`Hola! Acabo de agendar mi cita en Gossip & Glam Studio 💖\nNombre: ${nombre}\nFecha y hora: ${fecha} a las ${hora}\nServicios: ${serviciosTxt}\nTotal: $${montoTotal.toFixed(2)} MXN\nAdjunto mi comprobante de $50 MXN para confirmar mi cita.`);
+            document.getElementById('pubLinkWhatsAppComprobante').href = `https://wa.me/${whatsappEstudio}?text=${msgWa}`;
+
             document.getElementById('pubMensajeExito').classList.remove('hidden');
             e.target.reset();
-            calcularResumenPublico();
+            calcularResumenPublico(false);
         }
 
         async function guardarFicha(e) {
